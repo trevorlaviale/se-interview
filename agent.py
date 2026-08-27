@@ -1,4 +1,5 @@
 import operator
+import os
 from typing import Annotated, Literal
 
 from dotenv import load_dotenv
@@ -14,7 +15,32 @@ search_tool = DuckDuckGoSearchRun()
 tools = [search_tool]
 tools_by_name = {tool.name: tool for tool in tools}
 
-model = ChatOpenAI(model="gpt-4o", temperature=0)
+
+def build_chat_model() -> ChatOpenAI:
+    """Create an OpenRouter model when configured, otherwise use OpenAI."""
+    openrouter_api_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+    openrouter_model = os.getenv("OPENROUTER_MODEL", "").strip()
+    openai_api_key = os.getenv("OPENAI_API_KEY", "").strip()
+
+    if openrouter_api_key:
+        if not openrouter_model:
+            raise ValueError(
+                "OPENROUTER_MODEL must be set when OPENROUTER_API_KEY is configured."
+            )
+        return ChatOpenAI(
+            model=openrouter_model,
+            api_key=openrouter_api_key,
+            base_url="https://openrouter.ai/api/v1",
+            temperature=0,
+        )
+
+    if openai_api_key:
+        return ChatOpenAI(model="gpt-4o", api_key=openai_api_key, temperature=0)
+
+    raise ValueError("Set either OPENROUTER_API_KEY or OPENAI_API_KEY.")
+
+
+model = build_chat_model()
 model_with_tools = model.bind_tools(tools)
 
 
