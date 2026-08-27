@@ -6,7 +6,7 @@ A simple LangGraph agent that can search the web using DuckDuckGo, exposed via a
 
 - Python 3.11+
 - [Poetry](https://python-poetry.org/docs/#installation)
-- OpenAI API key
+- OpenAI or OpenRouter API key
 
 ## Setup
 
@@ -22,11 +22,23 @@ poetry install
 cp .env.example .env
 ```
 
-3. Add your OpenAI API key to the `.env` file:
+3. Configure either OpenAI or OpenRouter in the `.env` file.
+
+For OpenAI:
 
 ```
 OPENAI_API_KEY=your_actual_api_key
 ```
+
+For OpenRouter:
+
+```
+OPENROUTER_API_KEY=your_actual_api_key
+OPENROUTER_MODEL=provider/model-name
+```
+
+If both providers are configured, OpenRouter takes precedence. The selected
+OpenRouter model must support tool calling.
 
 ## Running the API
 
@@ -83,7 +95,7 @@ se-interview/
 ## How It Works
 
 1. The agent receives a user message via the `/chat` endpoint
-2. It calls GPT-4o with the message and available tools (DuckDuckGo search)
+2. It calls the configured chat model with the message and available tools (DuckDuckGo search)
 3. If the LLM decides to search, it executes the search and feeds results back
 4. The loop continues until the LLM provides a final response
 5. The response is returned to the user
